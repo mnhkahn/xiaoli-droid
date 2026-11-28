@@ -82,7 +82,7 @@ internal class AppUpdateModel(application: Application) : AndroidViewModel(appli
         if (active || state.stage != UpdateStage.AVAILABLE) return
         runUpdate {
             val request = DownloadManager.Request(Uri.parse(release.url))
-                .setTitle("小李 ${release.name}")
+                .setTitle("小李Agent ${release.name}")
                 .setMimeType(APK_MIME)
                 .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
             val id = downloads.enqueue(request)
@@ -158,7 +158,7 @@ internal class AppUpdateModel(application: Application) : AndroidViewModel(appli
             incoming.longVersionCode > installed.longVersionCode) { "安装包的应用或版本不匹配" }
         val signatures = incoming.signingInfo?.apkContentsSigners.orEmpty()
         check(signatures.isNotEmpty() && signatures.toSet() == installed.signingInfo?.apkContentsSigners?.toSet()) {
-            "安装包签名与当前小李不同"
+            "安装包签名与当前小李Agent不同"
         }
     }
 

@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-RELEASE_NOTES = '发送成功后自动滚到新消息，键盘展开时也能看到。表情回应显示在原消息气泡内，并带上回应者名字。单聊页移除了左上角返回按钮。'
+RELEASE_NOTES = '应用更名为小李Agent，接入 Google Analytics 统计首次打开、会话和使用情况。支持从原版直接覆盖升级。'
 
 def make_manifest(apk, version, code, tag, pgyer):
     return {'versionName':version,'versionCode':int(code),'apkUrl':f'https://github.com/mnhkahn/xiaoli-droid/releases/download/{tag}/xiaoli.apk','sha256':hashlib.sha256(apk.read_bytes()).hexdigest(),'pgyerUrl':pgyer,'notes':RELEASE_NOTES}

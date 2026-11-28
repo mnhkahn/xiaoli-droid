@@ -85,7 +85,7 @@ jobs:
             echo 'Release already exists; use a new version to preserve immutable updates.' >&2
             exit 1
           fi
-          gh release create "$RELEASE_TAG" xiaoli.apk update.json xiaoli.apk.sha256 --target "$GITHUB_SHA" --title "小李 $RELEASE_VERSION" --notes "$RELEASE_NOTES"
+          gh release create "$RELEASE_TAG" xiaoli.apk update.json xiaoli.apk.sha256 --target "$GITHUB_SHA" --title "小李Agent $RELEASE_VERSION" --notes "$RELEASE_NOTES"
       - uses: actions/upload-artifact@v4
         with: {name: signed-release, path: 'xiaoli.apk'}
       - name: Remove signing material

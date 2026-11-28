@@ -99,7 +99,7 @@ internal fun ChatScreen(model: ChatModel, clients: List<Brand>, onCheckUpdate: (
             if (peer == null) Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (peer == null) {
-                    Text(if (model.signedIn) "连接智能体" else "小李", style = MaterialTheme.typography.headlineMedium,
+                    Text(if (model.signedIn) "连接智能体" else "小李Agent", style = MaterialTheme.typography.headlineMedium,
                         modifier = Modifier.weight(1f), maxLines = 2)
                 } else {
                     Spacer(Modifier.width(48.dp))
@@ -134,7 +134,7 @@ internal fun ChatScreen(model: ChatModel, clients: List<Brand>, onCheckUpdate: (
             if (model.taskDraft == null) model.error?.let { Text(it, Modifier.padding(horizontal = if (peer == null) 0.dp else 12.dp), color = MaterialTheme.colorScheme.error) }
             if (model.taskDraft == null) launchError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             if (brand == null) {
-                Text(if (clients.isEmpty()) "请先安装或启用 Lark 或飞书，再返回小李登录。" else "在开放平台选中你的智能体应用，登录后直接进入和它的单聊。")
+                Text(if (clients.isEmpty()) "请先安装或启用 Lark 或飞书，再返回小李Agent登录。" else "在开放平台选中你的智能体应用，登录后直接进入和它的单聊。")
                 for (entry in clients) Button(onClick = { openOnReady = true; model.enter(entry) }, modifier = Modifier.fillMaxWidth()) {
                     Text("使用${entry.title}登录")
                 }
@@ -142,12 +142,12 @@ internal fun ChatScreen(model: ChatModel, clients: List<Brand>, onCheckUpdate: (
                 Text("${brand.title}登录", style = MaterialTheme.typography.titleLarge)
                 val approval = model.approval
                 if (approval != null) {
-                    Text(if (approval.registration) "在开放平台选择你想聊天的智能体应用。确认后，回到小李授权账号。"
-                        else "请确认授权小李读取你与这个智能体的单聊，并以你的身份发消息。")
+                    Text(if (approval.registration) "在开放平台选择你想聊天的智能体应用。确认后，回到小李Agent授权账号。"
+                        else "请确认授权小李Agent读取你与这个智能体的单聊，并以你的身份发消息。")
                     if (approval.code.isNotEmpty()) SelectionContainer { Text("确认码  ${approval.code}") }
                     Button(onClick = ::openCurrentApproval) { Text("打开${brand.title}确认") }
                     TextButton(onClick = { openOnReady = true; model.renewLoginLink() }) { Text("获取新链接") }
-                    Text("在${brand.title}中确认后，返回小李继续。")
+                    Text("在${brand.title}中确认后，返回小李Agent继续。")
                 } else if (model.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                 else {
                     Button(onClick = { openOnReady = true; model.login() }) { Text("继续登录") }

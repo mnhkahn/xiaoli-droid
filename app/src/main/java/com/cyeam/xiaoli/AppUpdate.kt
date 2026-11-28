@@ -68,7 +68,7 @@ internal fun AppUpdateDialog(model: AppUpdateModel) {
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (context.packageManager.canRequestPackageInstalls() && model.state.stage == UpdateStage.READY) install()
-        else if (!context.packageManager.canRequestPackageInstalls()) installError = "需要允许小李安装应用才能继续。"
+        else if (!context.packageManager.canRequestPackageInstalls()) installError = "需要允许小李Agent安装应用才能继续。"
     }
     if (!model.visible) return
     fun dismiss() { installError = null; model.dismiss() }

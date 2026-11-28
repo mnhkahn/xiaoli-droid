@@ -403,7 +403,7 @@ internal class ChatModel @JvmOverloads constructor(app: Application, private val
             if (e.code !in setOf(99991672, 99991679)) throw e
             taskDraft = draft.copy(needsAuthorization = true)
             notice(if (e.code == 99991672) "请在应用后台开通并发布用户权限 $taskScope，然后授权添加任务。"
-                else "需要你授权小李以当前账号创建任务。")
+                else "需要你授权小李Agent以当前账号创建任务。")
             return@work
         }
         taskDraft = null

@@ -50,7 +50,7 @@ internal class ImLogin(private val api: ImApi) {
             GZIPOutputStream(bytes).use { it.write(addons.toString().toByteArray()) }
             link.setQueryParameter("from", "sdk").setQueryParameter("tp", "sdk")
                 .setQueryParameter("source", "xiaoli-android")
-                .setQueryParameter("name", "小李").setQueryParameter("addons", Base64.getUrlEncoder().withoutPadding().encodeToString(bytes.toByteArray()))
+                .setQueryParameter("name", "小李Agent").setQueryParameter("addons", Base64.getUrlEncoder().withoutPadding().encodeToString(bytes.toByteArray()))
         }
         val lifetime = listOf("expire_in", "expires_in").map { begin.optLong(it, 0) }.firstOrNull { it > 0 } ?: 600L
         val code = if (begin.isNull("user_code")) "" else begin.getString("user_code")

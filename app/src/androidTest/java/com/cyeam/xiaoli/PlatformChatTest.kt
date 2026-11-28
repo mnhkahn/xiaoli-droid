@@ -149,7 +149,7 @@ class PlatformChatTest {
         for (brand in Brand.entries) {
             active.set(brand)
             ui.onNodeWithText("使用${brand.title}登录").performClick()
-            waitText("请确认授权小李读取你与这个智能体的单聊，并以你的身份发消息。")
+            waitText("请确认授权小李Agent读取你与这个智能体的单聊，并以你的身份发消息。")
             ui.onNodeWithText("打开${brand.title}确认").performClick()
             waitText("可以，我们先从第一道题开始。")
             ui.onNodeWithText("李老师").assertExists()
@@ -781,7 +781,7 @@ class PlatformChatTest {
         val clients = androidx.compose.runtime.mutableStateOf(emptyList<Brand>())
         val model = ui.runOnUiThread { ChatModel(app, ::api) }
         ui.setContent { ChatScreen(model, clients.value, onCheckUpdate = {}) }
-        ui.onNodeWithText("请先安装或启用 Lark 或飞书，再返回小李登录。").assertExists()
+        ui.onNodeWithText("请先安装或启用 Lark 或飞书，再返回小李Agent登录。").assertExists()
         for (available in listOf(emptyList(), listOf(Brand.LARK), listOf(Brand.FEISHU), Brand.entries)) {
             ui.runOnIdle { clients.value = available }
             for (brand in Brand.entries) {

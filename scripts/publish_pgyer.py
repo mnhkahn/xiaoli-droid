@@ -53,7 +53,7 @@ def publish(apk, notes, expected_version=None, expected_code=None):
     raise RuntimeError('Pgyer processing timed out')
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('apk',type=Path);parser.add_argument('--notes',default='小李安卓助手');parser.add_argument('--output',type=Path);args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('apk',type=Path);parser.add_argument('--notes',default='小李Agent');parser.add_argument('--output',type=Path);args=parser.parse_args()
     try:
         info=publish(args.apk,args.notes,os.environ.get('RELEASE_VERSION'),os.environ.get('RELEASE_CODE'))
         if args.output:args.output.write_text(json.dumps(info,ensure_ascii=False,indent=2)+'\n')
