@@ -94,7 +94,9 @@ internal fun ChatScreen(model: ChatModel, clients: List<Brand>, onCheckUpdate: (
     }
     Surface(modifier = Modifier.fillMaxSize(),
         color = if (peer == null) MaterialTheme.colorScheme.surface else chatColor(0xffffffff, 0xff191b20)) {
-        Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(horizontal = if (peer == null) 20.dp else 0.dp),
+        val safeInsets = if (peer == null) WindowInsets.safeDrawing
+            else WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+        Column(Modifier.fillMaxSize().windowInsetsPadding(safeInsets).imePadding().padding(horizontal = if (peer == null) 20.dp else 0.dp),
             verticalArrangement = Arrangement.spacedBy(if (peer == null) 8.dp else 0.dp)) {
             if (peer == null) Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {

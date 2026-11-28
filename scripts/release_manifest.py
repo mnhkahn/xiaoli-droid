@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-RELEASE_NOTES = '应用更名为小李Agent，接入 Google Analytics 统计首次打开、会话和使用情况。支持从原版直接覆盖升级。'
+RELEASE_NOTES = '聊天输入工具栏的背景延伸至手机底部，浅色和深色模式下都与导航栏同色。'
 
 def make_manifest(apk, version, code, tag, pgyer):
     return {'versionName':version,'versionCode':int(code),'apkUrl':f'https://github.com/mnhkahn/xiaoli-droid/releases/download/{tag}/xiaoli.apk','sha256':hashlib.sha256(apk.read_bytes()).hexdigest(),'pgyerUrl':pgyer,'notes':RELEASE_NOTES}

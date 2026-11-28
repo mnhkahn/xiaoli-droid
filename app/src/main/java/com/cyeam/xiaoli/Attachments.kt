@@ -171,7 +171,8 @@ internal fun MessageComposer(model: ChatModel, peerName: String) {
         TextButton(onClick = model::refreshMenu) { Text("$message · 重试") }
     }
     CommandBar(model.menu, enabled = !model.sending && !recording, send = model::sendCommand)
-    Column(Modifier.fillMaxWidth().background(chatColor(0xfff5f6f8, 0xff21242a))) {
+    Column(Modifier.fillMaxWidth().background(chatColor(0xfff5f6f8, 0xff21242a))
+        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))) {
         HorizontalDivider(color = chatColor(0xffe9eaed, 0xff363941))
         val focus = remember { androidx.compose.ui.focus.FocusRequester() }
         LaunchedEffect(model.replyTo?.id) { if (model.replyTo != null) focus.requestFocus() }

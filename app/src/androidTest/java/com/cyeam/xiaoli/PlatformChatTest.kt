@@ -12,12 +12,19 @@ import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.provider.MediaStore
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -297,15 +304,69 @@ class PlatformChatTest {
         } finally { ui.runOnIdle { model.home() } }
     }
 
-    private fun existingConversation(onApproval: (Brand, Approval) -> Unit = { _, _ -> }): ChatModel {
+    private fun connectedModel(): ChatModel {
         val store = ImStore(app)
         store.write(Brand.LARK, LoginState(AppKeys("app", "test"), UserToken("uat", "refresh",
             System.currentTimeMillis() + 3_600_000), Peer("oc_agent", "李老师")))
         store.active = Brand.LARK
-        lateinit var model: ChatModel
-        ui.runOnIdle { model = ChatModel(app, ::api) }
+        return ChatModel(app, ::api)
+    }
+
+    private fun existingConversation(onApproval: (Brand, Approval) -> Unit = { _, _ -> }): ChatModel {
+        val model = ui.runOnUiThread { connectedModel() }
         ui.setContent { MaterialTheme { ChatScreen(model, listOf(Brand.LARK), onCheckUpdate = {}, launchApproval = { _, brand, ticket -> onApproval(brand, ticket) }) } }
         return model
+    }
+
+    @Test fun composerBackgroundReachesTheBottomOfTheDisplay() {
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse = when {
+                request.path.orEmpty().contains("tenant_access_token") ->
+                    MockResponse().setBody(json("code" to 0, "tenant_access_token" to "tenant").toString())
+                request.path.orEmpty().contains("/bot/v3/info") ->
+                    MockResponse().setBody(json("code" to 0, "bot" to json("app_name" to "李老师", "open_id" to "ou_bot")).toString())
+                request.path.orEmpty().contains("/applications/app") -> success(json("app" to JSONObject()))
+                else -> success(json("items" to JSONArray()))
+            }
+        }
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            lateinit var model: ChatModel
+            scenario.onActivity { activity ->
+                model = connectedModel()
+                activity.setContent {
+                    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
+                        ChatScreen(model, listOf(Brand.LARK), onCheckUpdate = {})
+                    }
+                }
+            }
+            try {
+                waitText("发送给 李老师")
+                var bottomInset = 0
+                scenario.onActivity { activity ->
+                    bottomInset = requireNotNull(ViewCompat.getRootWindowInsets(activity.window.decorView))
+                        .getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+                }
+                Assume.assumeTrue("需要屏幕底部的系统导航栏", bottomInset > 0)
+                ui.waitForIdle()
+                ui.onNodeWithText("发送给 李老师").captureToImage()
+                instrumentation.waitForIdleSync()
+                val shot = instrumentation.uiAutomation.takeScreenshot()
+                try {
+                    if (InstrumentationRegistry.getArguments().getString("captureComposer") == "true") {
+                        File(app.cacheDir, "composer-edge.png").outputStream().use { shot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                    }
+                    val navTop = shot.height - bottomInset
+                    val dark = app.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
+                        android.content.res.Configuration.UI_MODE_NIGHT_YES
+                    val toolbar = if (dark) 0xff21242a.toInt() else 0xfff5f6f8.toInt()
+                    for (x in listOf(shot.width / 8, shot.width * 7 / 8)) {
+                        for (y in listOf(navTop - 2, navTop + 1, navTop + bottomInset / 2, shot.height - 2)) {
+                            assertEquals("输入区与导航区应同色 ($x, $y)", toolbar, shot.getPixel(x, y))
+                        }
+                    }
+                } finally { shot.recycle() }
+            } finally { ui.runOnIdle { model.home() } }
+        }
     }
 
     @Test fun historyShowsCardPagesAndLoadsBothOlderImagesInline() {
